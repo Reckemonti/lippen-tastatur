@@ -6,17 +6,18 @@ Läuft komplett im Browser (Handy und PC). Kein Bild und keine Aufnahme verläss
 
 ## Benutzen
 1. Seite öffnen, «Kamera starten», Kamera erlauben.
-2. Reiter «Einlernen»: «Alle offenen einlernen», jeden Satz 5× lautlos sprechen (Knopf halten, am PC Leertaste).
-3. Reiter «Sprechen»: Knopf halten, Satz lautlos sprechen, loslassen. Der Text wird eingefügt und kopiert.
-4. Falsch erkannt? Den richtigen Vorschlag antippen, die App lernt dazu.
-5. Am Handy im Browser-Menü «Zum Startbildschirm hinzufügen», dann läuft sie wie eine App, auch offline.
+2. Reiter «Einlernen»: «Satz-Training starten». Den Trainingstext Wort für Wort lautlos sprechen und nach jedem Wort die Lippen 3 s geschlossen halten. Die App lernt jedes Wort einzeln (3 Durchgänge).
+3. «Gelerntes herunterladen» tippen und die Datei aufbewahren. Beim nächsten Mal oder auf einem anderen Gerät mit «Gelerntes laden» zurückholen.
+4. Reiter «Sprechen»: «Zuhören starten», Wörter lautlos sprechen, nach jedem Wort 3 s Lippen zu. Jedes Wort erscheint nach der Pause, der Text wird kopiert.
+5. Falsch erkannt? Den richtigen Vorschlag antippen, die App lernt dazu.
+6. Am Handy im Browser-Menü «Zum Startbildschirm hinzufügen», dann läuft sie wie eine App, auch offline.
 
 ## Grenzen
-Erkannt werden nur eingelernte Sätze, kein freier Text. Freies Lippenlesen auf Deutsch gibt es heute nicht zuverlässig.
+Erkannt werden nur eingelernte Wörter und Sätze, kein freier Text. Eingelernte Wörter lassen sich frei kombinieren. Freies Lippenlesen auf Deutsch gibt es heute nicht zuverlässig.
 
 ## Entwicklung
 - `lip.js`: Lippenmerkmale und Erkennung (Dynamic Time Warping), ohne Oberfläche
 - `app.js`, `index.html`, `style.css`: Oberfläche
 - `startliste.js`: Startliste
-- Test: `node test/lip.test.mjs`
+- Tests: `node test/lip.test.mjs`, `node test/segment.test.mjs`
 - Quelle und Projektnotizen: Werkstatt-Repo, `projekte/lippen-tastatur/`

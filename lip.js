@@ -173,3 +173,68 @@ export function selfTest(model, samples) {
     .map(([k, c]) => { const [from, to] = k.split('>'); return { from, to, count: c }; });
   return { accuracy: n ? ok / n : null, tested: n, confusions };
 }
+
+// ---------- word splitting by closed lips ----------
+// Index of the inner lip gap (13-14) in a feature vector.
+export const OPEN_IDX = GEO_DIMS - 4;
+
+// Streaming splitter: a unit (word or phrase) ends when the lips stay closed
+// for minPause seconds. Short closures inside a word (m, b, p) do not split.
+export class Segmenter {
+  constructor(minPause = 2.4) {
+    this.minPause = minPause;
+    this.reset();
+  }
+  reset() {
+    this.hist = [];        // recent openness values, for the adaptive threshold
+    this.inWord = false;
+    this.frames = [];      // frames of the current unit
+    this.lastOpen = -1;    // index in frames of the last open frame
+    this.closedSince = null;
+    this.openRun = 0;
+    this.pre = [];         // frames just before a unit starts
+    this.wordStart = 0;
+  }
+  threshold() {
+    const h = [...this.hist].sort((a, b) => a - b);
+    if (h.length < 15) return 0.03;
+    const lo = h[Math.floor(h.length * 0.1)], hi = h[Math.floor(h.length * 0.95)];
+    return lo + Math.max(0.02, 0.3 * (hi - lo));
+  }
+  // f: feature vector or null (no face), t: seconds. Returns {open, closedFor, inWord, unit?, error?}
+  push(f, t) {
+    if (!f) {
+      const was = this.inWord;
+      if (was) this.reset();
+      return { open: false, closedFor: 0, inWord: false, error: was ? 'face' : null };
+    }
+    const o = f[OPEN_IDX];
+    this.hist.push(o); if (this.hist.length > 300) this.hist.shift();
+    const open = o > this.threshold();
+    let unit = null;
+    if (open) { this.openRun++; this.closedSince = null; } else { this.openRun = 0; if (this.closedSince == null) this.closedSince = t; }
+    const closedFor = this.closedSince == null ? 0 : t - this.closedSince;
+    if (!this.inWord) {
+      this.pre.push(f); if (this.pre.length > 4) this.pre.shift();
+      if (this.openRun >= 2) {
+        this.inWord = true; this.wordStart = t;
+        this.frames = [...this.pre]; this.lastOpen = this.frames.length - 1;
+      }
+    } else {
+      this.frames.push(f);
+      if (open) this.lastOpen = this.frames.length - 1;
+      const tooLong = t - this.wordStart > 6;
+      if (closedFor >= this.minPause || tooLong) {
+        const frames = this.frames.slice(0, Math.min(this.frames.length, this.lastOpen + 4));
+        this.inWord = false; this.frames = []; this.pre = [];
+        unit = frames.length >= 6 ? frames : null;
+      }
+    }
+    return { open, closedFor, inWord: this.inWord, unit };
+  }
+}
+
+// Split a training text into words: punctuation removed, first spelling kept.
+export function splitWords(text) {
+  return String(text).split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+}

@@ -47,6 +47,18 @@
   </section>
 
   <section id="tab-einlernen" class="tab" hidden>
+    <div id="sentCard" class="traincard" hidden>
+      <p id="sentPass" class="small"></p>
+      <p class="small">Sprich lautlos:</p>
+      <p id="sentNow" class="say"></p>
+      <p class="small">Danach Lippen geschlossen halten, bis «Pause erkannt ✓» erscheint.</p>
+      <p id="sentWords" class="words"></p>
+      <div class="row">
+        <button id="sentBack">Ein Wort zurück</button>
+        <button id="sentRestart">Durchgang neu</button>
+        <button id="sentStop">Fertig</button>
+      </div>
+    </div>
     <div id="trainCard" class="traincard" hidden>
       <p class="small">Sprich lautlos und deutlich:</p>
       <p id="trainSay" class="say"></p>
@@ -59,9 +71,23 @@
       </div>
     </div>
     <div id="trainList">
+      <div class="sentbox">
+        <h2>Mit einem langen Satz einlernen</h2>
+        <p class="small">Sprich den Text Wort für Wort lautlos. Nach jedem Wort die Lippen geschlossen halten (Pause einstellbar, Standard 3 s). Die App lernt jedes Wort einzeln. Danach kannst du die Wörter frei zu neuen Sätzen zusammensetzen. Den Text kannst du ändern.</p>
+        <label class="outlabel" for="sentText">Trainingstext</label>
+        <textarea id="sentText" rows="5">Bitte mach jetzt weiter mit dem nächsten Schritt und zeig mir den Status vom Projekt. Ich brauche eine kurze Zusammenfassung. Ja nein okay danke stopp warte. Prüf das nochmals und erklär es genauer. Sichern und pushen. Heute morgen später. Gut schlecht Fehler Frage.</textarea>
+        <div class="row"><button id="sentStart" class="primary">Satz-Training starten</button></div>
+      </div>
+      <div id="saveBox" class="savebox">
+        <div><b>Gelerntes sichern</b><p class="small">Die Aufnahmen liegen nur in diesem Browser. Lade sie nach dem Einlernen herunter, dann kannst du sie beim nächsten Mal oder auf einem anderen Gerät wieder laden.</p></div>
+        <div class="row">
+          <button id="saveDl" class="primary">Gelerntes herunterladen</button>
+          <button id="saveLoad">Gelerntes laden</button>
+        </div>
+      </div>
       <div class="row between">
         <p id="trainSummary" class="small"></p>
-        <button id="trainAll" class="primary">Alle offenen einlernen</button>
+        <button id="trainAll">Offene Sätze einzeln einlernen</button>
       </div>
       <ul id="phrases" class="phrases"></ul>
       <form id="addForm" class="add">
@@ -79,8 +105,11 @@
   <section id="tab-einstellungen" class="tab" hidden>
     <fieldset>
       <legend>Aufnahme</legend>
-      <label><input type="radio" name="mode" value="hold" checked> Halten und sprechen (Knopf oder Leertaste)</label>
-      <label><input type="radio" name="mode" value="auto"> Automatisch: startet, wenn sich die Lippen bewegen (Beta)</label>
+      <label><input type="radio" name="mode" value="pause" checked> Wort für Wort: nach jedem Wort Lippen geschlossen halten</label>
+      <label><input type="radio" name="mode" value="hold"> Halten und sprechen (Knopf oder Leertaste)</label>
+      <label class="inline">Pause zwischen Wörtern (Sekunden) <input id="pauseSec" type="number" min="1" max="5" step="0.5" value="3"></label>
+      <p class="small">Die App erkennt die Pause schon ab 80 % dieser Zeit.</p>
+      <label class="inline">Aufnahmen pro Wort <input id="perWord" type="number" min="2" max="10" value="3"></label>
       <label class="inline">Aufnahmen pro Satz <input id="perPhrase" type="number" min="3" max="10" value="5"></label>
       <label><input id="autoCopy" type="checkbox" checked> Erkannten Text sofort kopieren</label>
       <label><input id="addSpace" type="checkbox" checked> Leerzeichen zwischen Sätzen</label>
