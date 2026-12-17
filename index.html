@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lippen-Tastatur</title>
+<meta name="description" content="Lautlos sprechen statt tippen: die Kamera liest eingelernte Sätze von den Lippen und macht Text daraus.">
+<meta name="theme-color" content="#16110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Lippen-Tastatur</h1>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="sprechen" aria-selected="true">Sprechen</button>
+    <button role="tab" data-tab="einlernen">Einlernen</button>
+    <button role="tab" data-tab="einstellungen">Einstellungen</button>
+  </nav>
+</header>
+
+<main>
+  <section class="cam">
+    <div class="frame">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="camMsg" class="cammsg">
+        <p id="camText">Die Kamera liest deine Lippen. Alles bleibt auf diesem Gerät.</p>
+        <button id="startCam" class="big">Kamera starten</button>
+      </div>
+      <div id="state" class="state" hidden></div>
+    </div>
+  </section>
+
+  <section id="tab-sprechen" class="tab">
+    <div id="result" class="result" aria-live="polite"></div>
+    <label class="outlabel" for="out">Text</label>
+    <textarea id="out" rows="4" placeholder="Hier erscheinen die erkannten Sätze."></textarea>
+    <div class="row">
+      <button id="copy" class="primary">Kopieren</button>
+      <button id="undo">Letztes löschen</button>
+      <button id="clear">Alles löschen</button>
+    </div>
+    <p id="hintSpeak" class="hint"></p>
+  </section>
+
+  <section id="tab-einlernen" class="tab" hidden>
+    <div id="trainCard" class="traincard" hidden>
+      <p class="small">Sprich lautlos und deutlich:</p>
+      <p id="trainSay" class="say"></p>
+      <p id="trainText" class="small"></p>
+      <div id="trainDots" class="dots"></div>
+      <div class="row">
+        <button id="trainDrop">Letzte Aufnahme verwerfen</button>
+        <button id="trainNext">Nächster Satz</button>
+        <button id="trainStop">Fertig</button>
+      </div>
+    </div>
+    <div id="trainList">
+      <div class="row between">
+        <p id="trainSummary" class="small"></p>
+        <button id="trainAll" class="primary">Alle offenen einlernen</button>
+      </div>
+      <ul id="phrases" class="phrases"></ul>
+      <form id="addForm" class="add">
+        <input id="addSay" placeholder="Was du sprichst, z. B. Status" maxlength="60" autocomplete="off">
+        <input id="addText" placeholder="Text, der eingefügt wird (leer = gleich)" maxlength="400" autocomplete="off">
+        <button class="primary">Satz hinzufügen</button>
+      </form>
+      <div class="test">
+        <button id="runTest">Erkennung prüfen</button>
+        <div id="testOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-einstellungen" class="tab" hidden>
+    <fieldset>
+      <legend>Aufnahme</legend>
+      <label><input type="radio" name="mode" value="hold" checked> Halten und sprechen (Knopf oder Leertaste)</label>
+      <label><input type="radio" name="mode" value="auto"> Automatisch: startet, wenn sich die Lippen bewegen (Beta)</label>
+      <label class="inline">Aufnahmen pro Satz <input id="perPhrase" type="number" min="3" max="10" value="5"></label>
+      <label><input id="autoCopy" type="checkbox" checked> Erkannten Text sofort kopieren</label>
+      <label><input id="addSpace" type="checkbox" checked> Leerzeichen zwischen Sätzen</label>
+    </fieldset>
+    <fieldset>
+      <legend>Daten auf ein anderes Gerät bringen</legend>
+      <p class="small">Die eingelernten Sätze liegen nur in diesem Browser. Exportiere sie und lade die Datei auf dem anderen Gerät. Am besten lernst du auf jedem Gerät ein paar Aufnahmen nach, weil die Kamera anders sitzt.</p>
+      <div class="row">
+        <button id="export">Exportieren</button>
+        <label class="btn" for="import">Importieren</label>
+        <input id="import" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="dataMsg" class="small"></p>
+    </fieldset>
+    <fieldset>
+      <legend>Zurücksetzen</legend>
+      <div class="row">
+        <button id="resetSamples">Alle Aufnahmen löschen</button>
+        <button id="resetAll">Startliste wiederherstellen</button>
+      </div>
+    </fieldset>
+    <p class="small">Version <span id="ver"></span>. Bilderkennung: MediaPipe Face Landmarker (Google, Apache 2.0), läuft im Browser.</p>
+  </section>
+</main>
+
+<div class="holdbar">
+  <button id="hold" class="hold" disabled>Halten und lautlos sprechen</button>
+</div>
+
+<dialog id="confirm"><form method="dialog"><p id="confirmText"></p><div class="row"><button value="no">Abbrechen</button><button value="yes" class="primary">Ja</button></div></form></dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
